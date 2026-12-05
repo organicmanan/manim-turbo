@@ -100,9 +100,23 @@ win on full renders; the incremental gains are larger.
 ### Every platform, from CI
 
 <!-- CI-RESULTS -->
-CI runs the explainer benchmark at 720p on Windows x64, Windows ARM64, macOS Intel, macOS Apple
-Silicon, Linux x64 and Linux ARM64. See the job summaries under
-[Actions](https://github.com/organicmanan/manim-turbo/actions).
+GitHub-hosted runners (4 vCPUs, 3 on macOS 15), Python 3.12, Manim 0.22.1, the explainer benchmark at 720p30
+(8 scenes, 2523 frames). Each cell is stock Manim → manim-turbo. "Frames identical" compares every
+frame of every scene by MD5 against stock Manim. From CI run
+[47566825742](https://github.com/organicmanan/manim-turbo/actions/runs/47566825742); shared runners are noisy,
+so treat the timings as indicative.
+
+| Runner | OS | CPU | First render (cold) | Re-render everything | Nothing changed | One line changed | Frames identical |
+|---|---|---|---:|---:|---:|---:|---:|
+| `windows-latest` | Windows Server 2025 x64 | AMD EPYC 9V45 96-Core Processor, 4 threads | 26.2 → 16.4 s (**1.6x**) | 20.4 → 11.9 s (**1.7x**) | 9.8 → 0.1 s (**140.7x**) | 10.1 → 1.9 s (**5.3x**) | 2523/2523 |
+| `windows-11-arm` | Windows 11 ARM64 (x64 Python, emulated) | Microsoft Cobalt 100, 4 threads | 54.8 → 30.0 s (**1.8x**) | 47.5 → 25.3 s (**1.9x**) | 26.3 → 0.2 s (**131.6x**) | 27.1 → 4.7 s (**5.7x**) | 2523/2523 |
+| `macos-15-intel` | macOS 15 Intel | Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, 4 threads | 36.9 → 19.2 s (**1.9x**) | 30.8 → 16.5 s (**1.9x**) | 20.1 → 0.1 s (**154.5x**) | 20.5 → 3.4 s (**6.1x**) | 2523/2523 |
+| `macos-15` | macOS 15 Apple Silicon | Apple M1 (Virtual), 3 threads | 21.7 → 16.1 s (**1.4x**) | 22.2 → 14.1 s (**1.6x**) | 9.7 → 0.1 s (**88.5x**) | 8.4 → 1.8 s (**4.6x**) | 2523/2523 |
+| `ubuntu-latest` | Ubuntu 24.04 x64 | Intel(R) Xeon(R) 6975P-C, 4 threads | 20.7 → 12.6 s (**1.6x**) | 18.6 → 11.6 s (**1.6x**) | 8.3 → 0.1 s (**138.5x**) | 9.1 → 1.8 s (**5.0x**) | 2523/2523 |
+| `ubuntu-24.04-arm` | Ubuntu 24.04 ARM64 | Arm Neoverse (aarch64), 4 threads | 24.7 → 12.5 s (**2.0x**) | 21.9 → 11.7 s (**1.9x**) | 10.3 → 0.1 s (**128.9x**) | 6.5 → 2.1 s (**3.1x**) | 2523/2523 |
+
+On `windows-latest`, stock Manim's own untimed warm-up render did not match its timed run (Pango's
+first-layout drift, see Limitations); the timed stock run and manim-turbo matched frame for frame.
 <!-- /CI-RESULTS -->
 
 ### Run it yourself
