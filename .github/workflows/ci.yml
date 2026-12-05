@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-bench:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows x64 + ARM64, macOS Intel + Apple Silicon, Linux x64 + ARM64.
+        os: [windows-latest, windows-11-arm, macos-15-intel, macos-15, ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libcairo2-dev libpango1.0-dev pkg-config ffmpeg
+      - name: System libraries (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cairo pango pkg-config
+      - name: Install
+        run: python -m pip install -q ".[ffmpeg]"
+      - name: Render (cold), path with a space and a non-ASCII name
+        working-directory: examples
+        run: manim-turbo render demo.py -q l -o "out dir/démo.mp4"
+      - name: Render again (must skip every scene)
+        working-directory: examples
+        shell: bash
+        run: manim-turbo render demo.py -q l -o "out dir/démo.mp4" | tee run2.txt && grep -q "nothing changed" run2.txt
+      - name: Check output
+        working-directory: examples
+        run: python -c "import av,sys; c=av.open('out dir/démo.mp4'); d=c.duration/1e6; print('duration', d); sys.exit(0 if d > 0 else 1)"
+      - name: Benchmark against stock Manim (720p, frame-identical check)
+        run: python bench/run.py -q m --file bench/explainer.py --name "${{ matrix.os }}" --out bench/ci-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.os }}
+          path: bench/ci-results/

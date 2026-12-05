@@ -1,0 +1,27 @@
+{
+ "machine": {
+  "os": "Windows 11",
+  "arch": "AMD64",
+  "cpus": 16,
+  "python": "3.12.10",
+  "ram_gb": 16,
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+  "manim": "0.22.1"
+ },
+ "name": "windows-amd64-derivation",
+ "quality": "720p30",
+ "scenes": 6,
+ "video_s": 76.0,
+ "frames": 2280,
+ "frame_identical": true,
+ "seconds": {
+  "stock_cold": 128.16,
+  "stock_rerun": 9.3,
+  "stock_all": 19.31,
+  "turbo_cold": 95.63,
+  "turbo_all": 17.01,
+  "turbo_noop": 0.41,
+  "stock_edit": 7.41,
+  "turbo_edit": 4.23
+ }
+}

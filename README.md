@@ -1,0 +1,192 @@
+# manim-turbo
+
+[![ci](https://github.com/organicmanan/manim-turbo/actions/workflows/ci.yml/badge.svg)](https://github.com/organicmanan/manim-turbo/actions/workflows/ci.yml)
+![license](https://img.shields.io/badge/license-MIT-blue)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-x64%20%2B%20ARM64-informational)
+
+**Render any [Manim Community](https://www.manim.community/) project faster, and re-render it in a
+fraction of a second. Same pixels as stock Manim, no changes to your code.**
+
+```sh
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
+manim-turbo render scenes.py
+```
+
+| On a 12th-gen Intel i5 laptop, 720p30 | Stock Manim | manim-turbo | |
+|---|---:|---:|---:|
+| Run again after changing one line | 19.7 s | 3.9 s | **5.1× faster** |
+| Run again, nothing changed | 12.3 s | 0.24 s | **51× faster** |
+| Re-render everything | 24.8 s | 13.1 s | **1.9× faster** |
+| First render, empty caches | 32.1 s | 19.4 s | **1.7× faster** |
+| Frames identical to stock Manim | | | **2,523 / 2,523** |
+
+Every number on this page was measured with the benchmark in [`bench/`](bench/), which you can run
+on your own machine in one command. CI runs it on six platforms on every push.
+
+## Why it is faster
+
+Stock `manim -a scenes.py` renders scenes one after another in one process, and re-renders a
+scene whenever anything in the file changed. manim-turbo:
+
+1. **Renders scenes in parallel**, one process each, longest first. The number of workers comes
+   from your cores and from the peak memory each scene used last time.
+2. **Renders only what changed.** Each scene has a fingerprint: its own source, the code around it,
+   every local module it imports, `manim.cfg`, quality and Manim version. Change one scene and only
+   that scene renders; change nothing and nothing renders.
+3. **Makes each frame cheaper**, without changing a pixel:
+   - a held frame (`wait()`) is converted to the encoder's format once, not once per frame;
+   - `Mobject.copy()` skips the generic deep-copy machinery;
+   - LaTeX and text are compiled once per machine into a shared cache, safe across processes;
+   - the finished shape of each `Text`/`MathTex` is cached, so SVG parsing is skipped.
+4. **Joins the clips without re-encoding** into one mp4, and keeps the per-scene clips.
+
+Your scene files don't import manim-turbo and need no changes. `--no-fast` turns step 3 off.
+
+## Benchmarks
+
+Two projects, both in [`bench/`](bench/):
+- **explainer**: 8 scenes, 84 s of video. Text, shapes, a plot, a tracker, transforms, held frames. No LaTeX.
+- **derivation**: 6 scenes, 76 s of video. Heavy `MathTex`: equation steps, `TransformMatchingTex`,
+  a matrix, a plot with numbered axes.
+
+Method: each run starts from a fresh temporary folder and fresh caches, one run at a time. Stock
+is `python -m manim render -qm -a` (one process, Manim's own caching on); "re-render everything"
+is stock with `--disable_caching` against `manim-turbo --all`. The edit changes one string in the
+last scene. Then every frame of every scene is decoded from both renders and compared by MD5.
+
+### Windows 11, Intel Core i5-12500H (16 threads), 16 GB, Python 3.12, Manim 0.22.1
+
+| explainer, 720p30 | Stock | manim-turbo | Speed-up |
+|---|---:|---:|---:|
+| First render (cold) | 32.09 s | 19.44 s | **1.7×** |
+| Re-render everything (warm caches) | 24.76 s | 13.05 s | **1.9×** |
+| Run again, nothing changed | 12.26 s | 0.24 s | **51×** |
+| One line changed in one scene | 19.69 s | 3.88 s | **5.1×** |
+| Frame-identical | | | 2,523 of 2,523 frames |
+
+| derivation, 720p30 | Stock | manim-turbo | Speed-up |
+|---|---:|---:|---:|
+| First render (cold) | 128.16 s | 95.63 s | **1.3×** |
+| Re-render everything (warm caches) | 19.31 s | 17.01 s | **1.1×** |
+| Run again, nothing changed | 9.30 s | 0.41 s | **23×** |
+| One line changed in one scene | 7.41 s | 4.23 s | **1.8×** |
+| Frame-identical | | | 2,280 of 2,280 frames |
+
+The laptop had about 2 GB of free memory during these runs, which capped manim-turbo at a few
+workers. With more free memory the parallel numbers go up; the incremental ones don't depend on it.
+
+### Every platform, from CI
+
+<!-- CI-RESULTS -->
+CI runs the explainer benchmark at 720p on Windows x64, Windows ARM64, macOS Intel, macOS Apple
+Silicon, Linux x64 and Linux ARM64. See the job summaries under
+[Actions](https://github.com/organicmanan/manim-turbo/actions).
+<!-- /CI-RESULTS -->
+
+### Run it yourself
+
+```sh
+python bench/run.py                              # explainer, 720p
+python bench/run.py --file bench/derivation.py   # needs LaTeX
+python bench/run.py -q l                         # 480p, quicker
+```
+
+Results go to `bench/results/<os>-<arch>-<project>.md` and `.json`, with your CPU, RAM and versions.
+The exit code is 3 if any frame differs from stock Manim.
+
+### When it is not faster
+
+- **A few very short scenes.** Each worker pays about 2 s to import Manim, so three 2-second scenes
+  render faster in one stock process. The gain grows with the number and length of scenes.
+- **First render of a LaTeX-heavy file.** Compiling LaTeX dominates and is the same work either way;
+  manim-turbo only spreads it across processes. Every later run is cached.
+- **One long scene.** Parallelism needs several scenes; split a long scene into parts to benefit.
+
+## Install
+
+Windows (x64, ARM64), macOS (Intel, Apple Silicon) and Linux. No admin rights.
+
+```sh
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
+uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
+```
+
+Needs Manim Community 0.19 to 0.22 and its own requirements (on macOS `brew install cairo pango
+pkg-config`; on Linux `libcairo2-dev libpango1.0-dev`; LaTeX only if you use `Tex`/`MathTex`).
+To join clips it uses `ffmpeg` from your PATH, else the `imageio-ffmpeg` binary (the `[ffmpeg]`
+extra), else PyAV, which Manim already installs.
+
+## Usage
+
+```sh
+manim-turbo render scenes.py                    # every scene, in source order, 720p30
+manim-turbo render scenes.py Intro Proof Outro  # these scenes, in this order
+manim-turbo render scenes.py -q l               # l=480p15 m=720p30 h=1080p60 p=1440p60 k=2160p60
+manim-turbo render scenes.py --all              # render everything again
+manim-turbo render scenes.py -o out/final.mp4 --jobs 4
+manim-turbo render scenes.py --no-fast          # stock Manim code paths (to compare or rule out)
+manim-turbo render scenes.py --preset veryfast  # faster libx264 encode, larger file (opt-in, not pixel-identical)
+manim-turbo list scenes.py                      # what would be rendered
+```
+
+Output: `<folder>/<file>.mp4` (or `-o`). Clips: `<folder>/media/turbo/<file>/<quality>/<Scene>.mp4`.
+If a scene fails, its log is kept beside the clips, the last lines are printed, the scenes that
+succeeded are recorded, and nothing is joined. The exit code is 1; the next run renders only the
+failed scenes.
+
+### Hooks
+
+Run your own code after each scene and after the join, for example to collect metadata or run checks:
+
+```sh
+manim-turbo render scenes.py --hook mypipeline.hooks:on_render
+```
+
+```python
+def on_render(scene, path, status, clips=None):
+    # per scene: status is "rendered", "skipped", "image" or "failed"
+    # at the end: scene is None, path is the joined mp4, status is "joined" (or "failed"),
+    #             clips is [(scene, clip_path, status), ...] in viewing order
+    ...
+```
+
+Hooks can also be set with `MANIM_TURBO_HOOKS=mod:fn,mod2:fn2`. If a hook raises, the exit code is 3.
+
+## Details
+
+**Fingerprints.** A scene renders again when its fingerprint changes or its clip is missing. The
+fingerprint covers the scene class and its base classes in the same file, all code in the file
+outside the rendered scene classes, every local module the file imports (same folder or below,
+transitively), `manim.cfg` beside the file, the quality and the Manim version. Fingerprints, render
+times and peak memory are stored in `media/turbo/<file>/<quality>/state.json`.
+
+**Scene discovery** reads the file without running it: a class counts as a scene if a base class
+name ends in `Scene` or is a scene from the same file. Otherwise the file is imported once. Pass
+scene names to override.
+
+**Speed-ups** check Manim's internals before patching. If something doesn't match (another Manim
+version), that patch is skipped with a one-line warning and Manim renders the normal way. Turn
+single patches off with `MANIM_TURBO_SKIP=held_frames,fast_copy,shared_cache,geometry_cache`.
+
+**Cache** lives in `%LOCALAPPDATA%\manim-turbo`, `~/Library/Caches/manim-turbo` or
+`~/.cache/manim-turbo` (override with `MANIM_TURBO_HOME`). It is safe to delete.
+
+**Workers:** `--jobs` or `MANIM_TURBO_JOBS`; otherwise the smaller of (cores − 1) and free memory
+divided by the measured per-worker peak. The limit is machine-wide, so several renders running at
+once share the same slots.
+
+## Limitations
+
+- Cairo renderer only. OpenGL scenes run, without the `held_frames` speed-up.
+- Images, SVGs, fonts and data files a scene loads are not fingerprinted: use `--all` after
+  changing them. Modules imported from outside the file's folder aren't either.
+- Clips are joined by stream copy, so they must share codec, resolution and frame rate (true for one
+  file at one quality). Mixing scenes with and without sound can leave the joined audio wrong.
+- A scene with no animations produces a PNG, which is kept but left out of the joined video.
+- Scenes run in separate processes in no fixed order. A scene that reads state another scene writes
+  (module globals, files on disk) can see something different than under `manim -a`.
+
+## License
+
+MIT
