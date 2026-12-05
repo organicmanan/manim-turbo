@@ -1,0 +1,27 @@
+{
+ "machine": {
+  "os": "Darwin 27.0.0",
+  "arch": "arm64",
+  "cpus": 8,
+  "python": "3.12.13",
+  "ram_gb": 8,
+  "cpu": "Apple M1",
+  "manim": "0.22.1"
+ },
+ "name": "darwin-arm64-explainer",
+ "quality": "720p30",
+ "scenes": 8,
+ "video_s": 84.1,
+ "frames": 2523,
+ "frame_identical": true,
+ "seconds": {
+  "stock_cold": 14.05,
+  "stock_rerun": 5.3,
+  "stock_all": 12.03,
+  "turbo_cold": 10.0,
+  "turbo_all": 8.42,
+  "turbo_noop": 0.06,
+  "stock_edit": 7.26,
+  "turbo_edit": 1.54
+ }
+}

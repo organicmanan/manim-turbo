@@ -76,6 +76,27 @@ last scene. Then every frame of every scene is decoded from both renders and com
 The laptop had about 2 GB of free memory during these runs, which capped manim-turbo at a few
 workers. With more free memory the parallel numbers go up; the incremental ones don't depend on it.
 
+### macOS 27, Apple M1 (8 cores), 8 GB, Python 3.12, Manim 0.22.1
+
+| explainer, 720p30 | Stock | manim-turbo | Speed-up |
+|---|---:|---:|---:|
+| First render (cold) | 14.05 s | 10.00 s | **1.4×** |
+| Re-render everything (warm caches) | 12.03 s | 8.42 s | **1.4×** |
+| Run again, nothing changed | 5.30 s | 0.06 s | **88×** |
+| One line changed in one scene | 7.26 s | 1.54 s | **4.7×** |
+| Frame-identical | | | 2,523 of 2,523 frames |
+
+| derivation, 720p30 | Stock | manim-turbo | Speed-up |
+|---|---:|---:|---:|
+| First render (cold) | 58.30 s | 43.81 s | **1.3×** |
+| Re-render everything (warm caches) | 9.50 s | 5.94 s | **1.6×** |
+| Run again, nothing changed | 5.54 s | 0.06 s | **92×** |
+| One line changed in one scene | 3.05 s | 1.42 s | **2.1×** |
+| Frame-identical | | | 2,280 of 2,280 frames |
+
+Stock Manim is about twice as fast on the M1 as on the Windows laptop, so parallelism has less to
+win on full renders; the incremental gains are larger.
+
 ### Every platform, from CI
 
 <!-- CI-RESULTS -->
