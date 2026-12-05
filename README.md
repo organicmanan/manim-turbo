@@ -106,6 +106,8 @@ The exit code is 3 if any frame differs from stock Manim.
 ## Install
 
 Windows (x64, ARM64), macOS (Intel, Apple Silicon) and Linux. No admin rights.
+On Windows ARM64, use x64 Python (it runs under Windows' built-in emulation): Manim's
+dependencies `manimpango` and `skia-pathops` have no native win-arm64 wheels. CI tests it that way.
 
 ```sh
 pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
@@ -183,6 +185,11 @@ once share the same slots.
   changing them. Modules imported from outside the file's folder aren't either.
 - Clips are joined by stream copy, so they must share codec, resolution and frame rate (true for one
   file at one quality). Mixing scenes with and without sound can leave the joined audio wrong.
+- On a fresh Windows Server image, Pango can lay out a string slightly differently (glyph points
+  ~2e-4 units apart) the first time it sees it than every later time. This happens in stock Manim
+  too, and both stock Manim and manim-turbo cache that first text SVG, so the very first render of
+  a new text on such a machine can differ by a few edge pixels from a later re-render.
+  `bench/run.py` does an untimed warm-up render first for this reason.
 - A scene with no animations produces a PNG, which is kept but left out of the joined video.
 - Scenes run in separate processes in no fixed order. A scene that reads state another scene writes
   (module globals, files on disk) can see something different than under `manim -a`.

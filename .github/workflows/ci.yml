@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          # Manim has no win-arm64 wheels (manimpango, skia-pathops): x64 Python, run under emulation.
+          architecture: ${{ matrix.os == 'windows-11-arm' && 'x64' || '' }}
       - name: System libraries (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q libcairo2-dev libpango1.0-dev pkg-config ffmpeg

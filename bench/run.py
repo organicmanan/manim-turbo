@@ -4,6 +4,7 @@
 
 Everything runs in a fresh temporary folder with a fresh cache, one run at a time:
 
+  warm-up         python -m manim -q<q> -a file.py, untimed, into its own folder (see below)
   stock cold      python -m manim -q<q> -a file.py            (one process, Manim's own caching on)
   stock re-run    the same command again                     (Manim's partial-movie cache)
   stock all       the same with --disable_caching            (re-render everything, warm LaTeX)
@@ -14,6 +15,12 @@ Everything runs in a fresh temporary folder with a fresh cache, one run at a tim
   turbo edit      the same edit, re-run manim-turbo
 
 Then every scene's frames are decoded from both renders and compared (MD5 of each frame's pixels).
+
+Why the warm-up: on a fresh Windows Server image, Pango's first layout of a string on the machine
+can place glyph points up to ~2e-4 units differently from every later layout (the text SVG itself
+differs, before Manim or manim-turbo touch it). Stock Manim then caches that first SVG in its
+media folder and reuses it, so without a warm-up the stock baseline would not even match a second
+stock render. The warm-up render is also compared, to report whether stock reproduces itself.
 Writes <out>/<machine>.json and <out>/<machine>.md, and the GitHub step summary when in CI.
 """
 from __future__ import annotations
@@ -116,6 +123,8 @@ def main():
 
     t = {}
     print(f"bench: {info['cpu']}, {info['cpus']} CPUs, {info.get('ram_gb', '?')} GB, {info['os']}  ->  {work}", flush=True)
+    warm = [py, "-m", "manim", "render", f"-q{q}", "-a", "--disable_caching", "--media_dir", os.path.join(work, "warmup"), src]
+    timed(warm, work, env, log)
     t["stock_cold"] = timed(stock, work, env, log)
     t["stock_rerun"] = timed(stock, work, env, log)
     t["stock_all"] = timed(stock[:4] + ["--disable_caching"] + stock[4:], work, env, log)
@@ -125,14 +134,18 @@ def main():
 
     # Same pixels? Compare every scene's frames.
     names = scenes_of(src)
-    same, frames = True, 0
+    same, stock_same, frames = True, True, 0
     for s in names:
         h1 = frame_hashes(os.path.join(work, "stock", "videos", stem, RES[q], s + ".mp4"))
         h2 = frame_hashes(os.path.join(work, "media", "turbo", stem, q, s + ".mp4"))
+        h0 = frame_hashes(os.path.join(work, "warmup", "videos", stem, RES[q], s + ".mp4"))
         frames += len(h1)
         if h1 != h2:
             same = False
             print(f"bench: {s} differs ({len(h1)} vs {len(h2)} frames)", flush=True)
+        if h0 != h1:
+            stock_same = False
+            print(f"bench: {s}: stock Manim does not reproduce itself on this machine (warm-up vs timed run)", flush=True)
 
     with open(src, encoding="utf-8") as f:
         code = f.read()
@@ -145,7 +158,7 @@ def main():
     with av.open(os.path.join(work, "turbo.mp4")) as c:
         video_s = round(c.duration / 1e6, 1)
     res = {"machine": info, "name": name, "quality": RES[q], "scenes": len(names), "video_s": video_s,
-           "frames": frames, "frame_identical": same, "seconds": t}
+           "frames": frames, "frame_identical": same, "stock_reproducible": stock_same, "seconds": t}
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
@@ -153,7 +166,8 @@ def main():
     x = lambda base, new: f"{t[base] / t[new]:.1f}x" if t[new] > 0 else "-"
     md = [f"### {name}: {info['cpu']}, {info['cpus']} logical CPUs, {info.get('ram_gb', '?')} GB RAM",
           f"{info['os']}, Python {info['python']}, Manim {info['manim']}. {len(names)} scenes, "
-          f"{video_s} s of video at {RES[q]}, {frames} frames. Frame-identical to stock: **{'yes' if same else 'NO'}**.",
+          f"{video_s} s of video at {RES[q]}, {frames} frames. Frame-identical to stock: **{'yes' if same else 'NO'}**"
+          f" (stock vs its own warm-up render: {'identical' if stock_same else 'differs'}).",
           "", "| Run | Stock Manim | manim-turbo | Speed-up |", "|---|---:|---:|---:|",
           f"| First render (cold) | {t['stock_cold']} s | {t['turbo_cold']} s | **{x('stock_cold', 'turbo_cold')}** |",
           f"| Re-render everything (warm caches) | {t['stock_all']} s | {t['turbo_all']} s | **{x('stock_all', 'turbo_all')}** |",
