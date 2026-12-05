@@ -80,18 +80,18 @@ workers. With more free memory the parallel numbers go up; the incremental ones 
 
 | explainer, 720p30 | Stock | manim-turbo | Speed-up |
 |---|---:|---:|---:|
-| First render (cold) | 14.05 s | 10.00 s | **1.4×** |
-| Re-render everything (warm caches) | 12.03 s | 8.42 s | **1.4×** |
-| Run again, nothing changed | 5.30 s | 0.06 s | **88×** |
-| One line changed in one scene | 7.26 s | 1.54 s | **4.7×** |
+| First render (cold) | 13.08 s | 8.10 s | **1.6×** |
+| Re-render everything (warm caches) | 11.07 s | 6.86 s | **1.6×** |
+| Run again, nothing changed | 6.93 s | 0.06 s | **116×** |
+| One line changed in one scene | 7.17 s | 1.58 s | **4.5×** |
 | Frame-identical | | | 2,523 of 2,523 frames |
 
 | derivation, 720p30 | Stock | manim-turbo | Speed-up |
 |---|---:|---:|---:|
-| First render (cold) | 58.30 s | 43.81 s | **1.3×** |
-| Re-render everything (warm caches) | 9.50 s | 5.94 s | **1.6×** |
-| Run again, nothing changed | 5.54 s | 0.06 s | **92×** |
-| One line changed in one scene | 3.05 s | 1.42 s | **2.1×** |
+| First render (cold) | 60.68 s | 44.48 s | **1.4×** |
+| Re-render everything (warm caches) | 9.71 s | 6.19 s | **1.6×** |
+| Run again, nothing changed | 3.23 s | 0.06 s | **54×** |
+| One line changed in one scene | 3.11 s | 1.41 s | **2.2×** |
 | Frame-identical | | | 2,280 of 2,280 frames |
 
 Stock Manim is about twice as fast on the M1 as on the Windows laptop, so parallelism has less to

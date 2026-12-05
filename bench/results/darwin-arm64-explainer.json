@@ -14,14 +14,15 @@
  "video_s": 84.1,
  "frames": 2523,
  "frame_identical": true,
+ "stock_reproducible": true,
  "seconds": {
-  "stock_cold": 14.05,
-  "stock_rerun": 5.3,
-  "stock_all": 12.03,
-  "turbo_cold": 10.0,
-  "turbo_all": 8.42,
+  "stock_cold": 13.08,
+  "stock_rerun": 6.93,
+  "stock_all": 11.07,
+  "turbo_cold": 8.1,
+  "turbo_all": 6.86,
   "turbo_noop": 0.06,
-  "stock_edit": 7.26,
-  "turbo_edit": 1.54
+  "stock_edit": 7.17,
+  "turbo_edit": 1.58
  }
 }
