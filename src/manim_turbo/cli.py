@@ -17,7 +17,7 @@ import threading
 import time
 from importlib.metadata import version
 
-from . import __version__
+from . import __version__, update
 from .join import duration, join
 from .paths import cache_dir, home
 from .scenes import discover, fingerprints, source_size
@@ -353,11 +353,21 @@ def main(argv: list[str] | None = None) -> int:
                    help="call FUNCTION(scene, clip, status) per scene and (None, out, 'joined', clips=[...]) at the end")
     ls = sub.add_parser("list", help="print the scenes manim-turbo would render")
     ls.add_argument("file")
+    sub.add_parser("check-update", help="ask GitHub now whether a newer release is out")
     a = p.parse_args(argv)
     if a.cmd == "list":
         print("\n".join(discover(a.file)))
         return 0
-    return render(a)
+    if a.cmd == "check-update":
+        found = update.latest(force=True)
+        line = update.notice(found)
+        print(line or (f"manim-turbo {__version__} is up to date." if found
+                       else "manim-turbo: could not reach GitHub to check for updates."))
+        return 0
+    check = update.Check()  # in the background; the render never waits for it
+    rc = render(a)
+    check.report()
+    return rc
 
 
 if __name__ == "__main__":

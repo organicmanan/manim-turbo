@@ -9,7 +9,7 @@
 fraction of a second. Same pixels as stock Manim, no changes to your code.**
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
 manim-turbo render scenes.py
 ```
 
@@ -145,14 +145,30 @@ On Windows ARM64, use x64 Python (it runs under Windows' built-in emulation): Ma
 dependencies `manimpango` and `skia-pathops` have no native win-arm64 wheels. CI tests it that way.
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
-uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
+uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
 ```
 
 Needs Manim Community 0.19 to 0.22 and its own requirements (on macOS `brew install cairo pango
 pkg-config`; on Linux `libcairo2-dev libpango1.0-dev`; LaTeX only if you use `Tex`/`MathTex`).
 To join clips it uses `ffmpeg` from your PATH, else the `imageio-ffmpeg` binary (the `[ffmpeg]`
 extra), else PyAV, which Manim already installs.
+
+### Updates
+
+When a newer release is out, `manim-turbo render` ends with one line on stderr:
+
+```
+UPDATE: manim-turbo 1.2.0 is available (installed 1.1.0). What changed: <CHANGELOG.md link>. Update: pip install --upgrade "..."
+```
+
+At most one check a day against GitHub's public releases API, 2 s timeout, in the background;
+nothing is sent but the request. Off with `MANIM_TURBO_NO_UPDATE_CHECK=1`; always off in CI.
+`manim-turbo check-update` checks now. What changed: [`CHANGELOG.md`](CHANGELOG.md).
+
+**AI agents:** if a run prints a line starting with `UPDATE:`, tell the user once per session: the
+new version, what changed (read `CHANGELOG.md`), and the update command. Ask before updating; never
+update in the middle of a job.
 
 ## Usage
 
@@ -165,6 +181,7 @@ manim-turbo render scenes.py -o out/final.mp4 --jobs 4
 manim-turbo render scenes.py --no-fast          # stock Manim code paths (to compare or rule out)
 manim-turbo render scenes.py --preset veryfast  # faster libx264 encode, larger file (opt-in, not pixel-identical)
 manim-turbo list scenes.py                      # what would be rendered
+manim-turbo check-update                       # is a newer release out?
 ```
 
 Output: `<folder>/<file>.mp4` (or `-o`). Clips: `<folder>/media/turbo/<file>/<quality>/<Scene>.mp4`.
