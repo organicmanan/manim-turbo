@@ -9,7 +9,7 @@
 fraction of a second. Same pixels as stock Manim, no changes to your code.**
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
 manim-turbo render scenes.py
 ```
 
@@ -145,8 +145,8 @@ On Windows ARM64, use x64 Python (it runs under Windows' built-in emulation): Ma
 dependencies `manimpango` and `skia-pathops` have no native win-arm64 wheels. CI tests it that way.
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
-uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.0.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
+uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.0.1.zip"
 ```
 
 Needs Manim Community 0.19 to 0.22 and its own requirements (on macOS `brew install cairo pango

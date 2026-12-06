@@ -155,8 +155,12 @@ def shared_cache():
         if os.path.exists(private):
             return True
         if os.path.exists(shared):
-            shutil.copyfile(shared, private)
-            return True
+            try:
+                shutil.copyfile(shared, private)
+                return True
+            except OSError:  # Windows: another process is replacing it right now; make our own
+                with contextlib.suppress(OSError):
+                    os.remove(private)
         return False
 
     def publish(private, shared):
