@@ -41,6 +41,7 @@ def _state_path() -> str:
 def latest(force: bool = False) -> str | None:
     """The newest released version, from a cache under a day old or from GitHub. None if unknown."""
     path = _state_path()
+    state: dict = {}
     try:
         with open(path, encoding="utf-8") as f:
             state = json.load(f)
@@ -53,18 +54,18 @@ def latest(force: bool = False) -> str | None:
                                                    "User-Agent": f"manim-turbo/{__version__}"})
         with urllib.request.urlopen(req, timeout=2) as r:
             tag = json.load(r)["tag_name"]
+        found = ".".join(map(str, _version(tag)))
     except Exception:
-        return None
-    found = ".".join(map(str, _version(tag)))
+        found = None  # offline or GitHub down: try again tomorrow, say nothing
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = f"{path}.{os.getpid()}.tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"checked": time.time(), "latest": found}, f)
+            json.dump({"checked": time.time(), "latest": found or state.get("latest")}, f)
         os.replace(tmp, path)
     except OSError:
         pass
-    return found
+    return found or state.get("latest")
 
 
 def notice(found: str | None) -> str | None:
