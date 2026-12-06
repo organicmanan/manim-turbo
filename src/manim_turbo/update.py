@@ -9,9 +9,11 @@ When there is a newer release, one line goes to stderr, in a fixed format agents
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -73,7 +75,17 @@ def notice(found: str | None) -> str | None:
         return None
     url = f"https://github.com/{REPO}/archive/refs/tags/v{found}.zip"
     return (f"UPDATE: manim-turbo {found} is available (installed {__version__}). What changed: {CHANGELOG}. "
-            f'Update: pip install --upgrade "manim-turbo[ffmpeg] @ {url}"')
+            f"Update: {upgrade_command(f'manim-turbo[ffmpeg] @ {url}')}")
+
+
+def upgrade_command(spec: str) -> str:
+    """The command that upgrades THIS environment: a bare `pip` can belong to another Python."""
+    exe = sys.executable
+    if importlib.util.find_spec("pip") is not None:
+        return f'"{exe}" -m pip install --upgrade "{spec}"'
+    if shutil.which("uv"):  # a venv made by uv has no pip
+        return f'uv pip install --upgrade --python "{exe}" "{spec}"'
+    return f'"{exe}" -m ensurepip && "{exe}" -m pip install --upgrade "{spec}"'
 
 
 class Check:

@@ -9,7 +9,7 @@
 fraction of a second. Same pixels as stock Manim, no changes to your code.**
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.1.zip"
 manim-turbo render scenes.py
 ```
 
@@ -145,8 +145,8 @@ On Windows ARM64, use x64 Python (it runs under Windows' built-in emulation): Ma
 dependencies `manimpango` and `skia-pathops` have no native win-arm64 wheels. CI tests it that way.
 
 ```sh
-pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
-uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.0.zip"
+pip install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.1.zip"
+uv tool install "manim-turbo[ffmpeg] @ https://github.com/organicmanan/manim-turbo/archive/refs/tags/v1.1.1.zip"
 ```
 
 Needs Manim Community 0.19 to 0.22 and its own requirements (on macOS `brew install cairo pango
@@ -159,7 +159,7 @@ extra), else PyAV, which Manim already installs.
 When a newer release is out, `manim-turbo render` ends with one line on stderr:
 
 ```
-UPDATE: manim-turbo 1.2.0 is available (installed 1.1.0). What changed: <CHANGELOG.md link>. Update: pip install --upgrade "..."
+UPDATE: manim-turbo 1.2.0 is available (installed 1.1.1). What changed: <CHANGELOG.md link>. Update: "<this python>" -m pip install --upgrade "..."
 ```
 
 At most one check a day against GitHub's public releases API, 2 s timeout, in the background;
@@ -168,7 +168,7 @@ nothing is sent but the request. Off with `MANIM_TURBO_NO_UPDATE_CHECK=1`; alway
 
 **AI agents:** if a run prints a line starting with `UPDATE:`, tell the user once per session: the
 new version, what changed (read `CHANGELOG.md`), and the update command. Ask before updating; never
-update in the middle of a job.
+update in the middle of a job. Run the command exactly as printed: it targets the right Python.
 
 ## Usage
 
